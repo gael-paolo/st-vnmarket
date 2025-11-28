@@ -13,7 +13,6 @@ import pytz
 # 1️⃣ Conexión al bucket y detección de archivos Parquet
 # -------------------------------------------------------
 client = storage.Client.from_service_account_info(st.secrets["gcp_service_account"])
-
 bucket_name = "bk_smart_market_analytics"
 bucket = client.bucket(bucket_name)
 
@@ -97,7 +96,7 @@ tab = tab[[c for c in columnas_a_mostrar if c in tab.columns]]
 # 6️⃣ Estética
 # ──────────────────────────────
 st.set_page_config(
-    page_title="SMART MARKET ANALYTICS",
+    page_title="SMART MARKET VN ANALYTICS",
     page_icon="🚗",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -507,15 +506,19 @@ if submitted:
     )
     st.plotly_chart(fig_mercado, use_container_width=True)
 
-        # -------------------
-        # Botón de descarga Excel
-        # -------------------
-    buffer = io.BytesIO()
-    df.to_excel(buffer, index=False)
-    buffer.seek(0)
-    st.download_button(
-        label="📥 DESCARGAR EXCEL",
-        data=buffer,
-        file_name="Smart_Report.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    # -------------------
+    # Botón de descarga Excel solo si registros < 60,000
+    # -------------------
+    if len(df) < 60000:
+        buffer = io.BytesIO()
+        df.to_excel(buffer, index=False)
+        buffer.seek(0)
+        st.download_button(
+            label="📥 DESCARGAR EXCEL",
+            data=buffer,
+            file_name="Smart_Report.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
+    else:
+        st.warning("⚠️ No se puede descargar el archivo Excel porque el número de registros supera los 60,000 datos.")
+
