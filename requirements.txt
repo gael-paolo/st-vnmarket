@@ -1,8 +1,8 @@
 pandas
 numpy
-streamlit
 google-cloud-storage
 plotly
 pytz
 pyarrow
 openpyxl
+streamlit==1.47.1
